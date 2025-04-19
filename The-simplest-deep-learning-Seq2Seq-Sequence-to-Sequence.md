@@ -2,75 +2,52 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-'''The simplest deep learning, Seq2Seq, Sequence to Sequence. Version 1.2'''
+'''The simplest deep learning, Seq2Seq, Sequence to Sequence. Version 1.3'''
 '''python seq2seq.py'''
 
 __credits__ = ["iBoxDB", "Bruce Yang CL-N", "2025-4"]
 
-import math 
-
+ 
 # 3rd parts
 #https://pytorch.org  CPU version only
 import torch 
 import torch.utils.data as data
-from copy import deepcopy 
 import os
 th = torch
 nn = torch.nn
-F = nn.functional
-
+ 
 
 class BrucePredictor(nn.Module):
     def __init__(self,max_seq,input_categories,out_categories,d_dim=128):
-        super().__init__()     
-        d_dim = ((d_dim+1) // 4) * 4         
-        self.con = nn.Sequential(
-            nn.Conv1d(1,max_seq,1),
-            nn.LazyLinear(d_dim//4),
-        )
-        self.embed = nn.Embedding(input_categories,d_dim//4*3)
-        self.pe = PositionalEncoder(max_seq,d_dim)
+       
+        super().__init__()
+ 
+        self.embed = nn.Embedding(input_categories,d_dim)
 
-        lin_dim = d_dim*2
-        self.attn = nn.Sequential(
-            nn.Linear(max_seq,lin_dim),
-            nn.ReLU(),  
+        lin_dim = d_dim*2                  
+        self.encode = nn.Sequential( 
+            nn.Conv1d(max_seq,d_dim,1),             
+            nn.Linear(d_dim,lin_dim), 
+            nn.ReLU(),
+            nn.Conv1d(d_dim,max_seq,1),
             nn.Linear(lin_dim,lin_dim),
-            nn.ReLU(),  
-            nn.Linear(lin_dim,d_dim),
-            nn.LayerNorm(d_dim),
-        )
-
-        self.encode = nn.Sequential(
-            nn.Linear(d_dim,lin_dim),           
             nn.LayerNorm(lin_dim), 
         ) 
 
-        self.liner = nn.Sequential( 
+        self.decode = nn.Sequential( 
             nn.Linear(lin_dim,lin_dim),
             nn.ReLU(),
             nn.Linear(lin_dim,lin_dim),
-            nn.ReLU(),  
-            nn.Linear(lin_dim,lin_dim),
-            nn.ReLU(),  
-            nn.Linear(lin_dim,out_categories)
+            nn.LayerNorm(lin_dim),
+            nn.Linear(lin_dim,out_categories),
         )
 
-        self.cal = torch.nn.CrossEntropyLoss()
+        self.cal = torch.nn.CrossEntropyLoss() 
 
-    def forward(self,x):
-        y = x.to(th.get_default_dtype())
-        c0 = self.attn(y)
-        c0 = c0.unsqueeze(-2)
-        c1 = self.con(y.unsqueeze(-2))
-        
-        x = self.embed(x) 
-        x = th.cat((x,c1), dim=-1) 
-        x = self.pe(x)
-        x = x + c0
- 
-        x = self.encode(x)
-        py = self.liner(x) 
+    def forward(self,x):         
+        x = self.embed(x)          
+        x = self.encode(x)        
+        py = self.decode(x) 
         return py
 
     @th.no_grad()
@@ -83,7 +60,7 @@ class BrucePredictor(nn.Module):
         return py
     
     def optim(self):    
-        return torch.optim.Adam(self.parameters(), lr=0.01)
+        return torch.optim.AdamW(self.parameters(), lr=0.01)
     
     def loss(self, x0, y0) -> th.Tensor:
         cal = self.cal
@@ -104,21 +81,6 @@ class BrucePredictor(nn.Module):
             self.load_state_dict(l)
   
             
-
-class PositionalEncoder(nn.Module):
-    def __init__(self,max_seq,d_dim):
-        super().__init__()
-        d_dim = ((d_dim+1) // 2) * 2
-        pe = th.zeros( (max_seq,d_dim), requires_grad=False)
-        pos = th.arange(max_seq).unsqueeze(1)
-        bl = th.exp(-th.arange(0,d_dim,2)/d_dim*math.log(10000.0))
-        pe[:,0::2] = th.sin(pos*bl)
-        pe[:,1::2] = th.cos(pos*bl)
-        self.pe = pe
-    def forward(self,x):
-        x = x + self.pe[:x.size(-2),:x.size(-1)]
-        return x
-
 
 class SeqDataset(data.Dataset):
     SOS_token = 0   # Empty
@@ -166,7 +128,7 @@ if __name__ == "__main__":
     th.set_num_threads(4)
     th.set_default_dtype(th.float64)
 
-    hidden_dim = 128
+    hidden_dim = 64
     max_seq = 11
     input_categories = 9
     out_categories = 10   
