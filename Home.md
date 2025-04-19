@@ -1,5 +1,6 @@
 Welcome to the practical4 wiki!
 
-[CarRacing-v3](https://github.com/iboxdb/practical4/wiki/CarRacing%E2%80%90v3-reinforcement-The-simplest-deep-learning-ver-101)
+[The simplest deep learning Seq2Seq Sequence to Sequence](https://github.com/iboxdb/practical4/wiki/The-simplest-deep-learning-Seq2Seq-Sequence-to-Sequence)
 
-[seq2seq](https://github.com/iboxdb/practical4/wiki/The-simplest-deep-learning-Seq2Seq-Sequence-to-Sequence-Version-102)
+
+[The simplest deep learning CarRacing‐v3 reinforcement](https://github.com/iboxdb/practical4/wiki/The-simplest-deep-learning-CarRacing%E2%80%90v3-reinforcement)   ,   [ShortLink](https://pastecode.dev/s/rsm7pq32)
