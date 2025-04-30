@@ -1,4 +1,5 @@
-`#!/usr/bin/env python
+```py
+#!/usr/bin/env python
 # coding: utf-8
 
 '''The simplest deep learning, Discrete reinforcement, Run in desktop UI'''
@@ -200,4 +201,4 @@ print("End.")
 
 input("Show UI?")
 runHuman( 25000 )
-`
+```
