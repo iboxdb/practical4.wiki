@@ -3,8 +3,8 @@
 # coding: utf-8
 
 '''The simplest deep learning, CarRacing reinforcement, Run in desktop UI'''
-'''for CarRacing-v3 v1.1'''
-'''python gym_car.py'''
+'''for CarRacing-v3 v1.3'''
+'''python gym_car13.py'''
 
 __credits__ = ["iBoxDB", "Bruce Yang CL-N", "2025-3"]
 
@@ -71,7 +71,7 @@ class ImageEnv(gymnasium.Wrapper):
             state = np.transpose(state,(2,0,1)) 
             g = state[0]*0.3333 + state[1]*0.3333 + state[2]*0.3333
             g[84:,:] = 255
-            g = (g[:90,:])[::-1,:]
+            g = (g[:90,:])
             a = np.bitwise_and(g>102 , g<108)
             g[a] = 0 
             a = g != 0
@@ -285,7 +285,7 @@ for train_agent_time in range(train_agent_time_total):
         gamma = 0.97    
         masks = undones * gamma
         
-        lambda_gae_adv = 0.6
+        lambda_gae_adv = 0.8
                 
         advantages = th.empty_like(values)
         advantage = 0
@@ -333,15 +333,15 @@ for train_agent_time in range(train_agent_time_total):
  
         print( obj_critic.item(), obj_actor.item(), modelActor_scale.detach().numpy() )
 
-        if (modelActor_scale<8).any():   
-            print("reset modelActor_scale")
-            modelActor_scale.data =  (modelActor_scale.data * 0) + 10.0
+    if (modelActor_scale<8).any():   
+        print("reset modelActor_scale")
+        modelActor_scale.data =  (modelActor_scale.data * 0) + 10.0
         
     runHuman(250)
 
 print("END.")
 input("Show UI?")
-modelActor_scale.data =  (modelActor_scale.data * 0) + 3.0
+modelActor_scale.data =  (modelActor_scale.data * 0) + 4.0
 runHuman( 25000 )
 
 
