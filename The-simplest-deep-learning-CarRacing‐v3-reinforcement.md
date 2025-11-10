@@ -3,8 +3,8 @@
 # coding: utf-8
 
 '''The simplest deep learning, CarRacing reinforcement, Run in desktop UI'''
-'''for CarRacing-v3 v1.3'''
-'''python gym_car13.py'''
+'''for CarRacing-v3 v1.4'''
+'''python gym_car14.py'''
 
 __credits__ = ["iBoxDB", "Bruce Yang CL-N", "2025-3"]
 
@@ -71,7 +71,7 @@ class ImageEnv(gymnasium.Wrapper):
             state = np.transpose(state,(2,0,1)) 
             g = state[0]*0.3333 + state[1]*0.3333 + state[2]*0.3333
             g[84:,:] = 255
-            g = (g[:90,:])
+            g = (g[:90,:])[::-1,:]
             a = np.bitwise_and(g>102 , g<108)
             g[a] = 0 
             a = g != 0
@@ -123,7 +123,7 @@ modelActor = nn.Sequential(
 )  
 modelActor, ps = flattenWithAct(modelActor)
 modelActor_scale = nn.Parameter(th.ones(action_dim)*10)
-modelActorOptim = torch.optim.Adam(ps + [modelActor_scale],lr=0.01)
+modelActorOptim = torch.optim.AdamW(ps + [modelActor_scale],lr=0.01)
 
 
 modelCritic = nn.Sequential(
@@ -134,7 +134,7 @@ modelCritic = nn.Sequential(
     nn.Linear(512,1),
 )
 modelCritic, ps = flattenWithAct(modelCritic)
-modelCriticOptim = torch.optim.Adam(ps,lr=0.01)
+modelCriticOptim = torch.optim.AdamW(ps,lr=0.01)
 
   
 def modelActor_forward(state,act):
@@ -228,20 +228,13 @@ for train_agent_time in range(train_agent_time_total):
         if truncate :
             terminal = True 
 
-        if reward > 0:
-            reward += bg_count
+        if reward > 0: 
             bg_count +=1
-            ng_count = 0
-            if ary_action[1] > 0:            
-                reward *= (1+ary_action[1])
-               
-        else: 
-            reward -= (ng_count/10.0)
+            ng_count = 0 
+        else:  
             ng_count += 1
             bg_count = 0
-            terminal = terminal or (ng_count >= 50)      
-            if ary_action[2] > 0:
-                reward *= (1+ary_action[2])  
+            terminal = terminal or (ng_count >= 50)
 
         actions[i] = action
         states[i] = state
@@ -285,7 +278,7 @@ for train_agent_time in range(train_agent_time_total):
         gamma = 0.97    
         masks = undones * gamma
         
-        lambda_gae_adv = 0.8
+        lambda_gae_adv = 0.95
                 
         advantages = th.empty_like(values)
         advantage = 0
