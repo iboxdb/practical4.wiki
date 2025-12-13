@@ -3,8 +3,8 @@
 # coding: utf-8
 
 '''The simplest deep learning, Continuous reinforcement, Run in desktop UI'''
-'''for LunarLanderContinuous-v3 v1.4'''
-'''python gym.py'''
+'''for LunarLander-v3 Continuous v1.5'''
+'''python gym_lunar.py'''
 
 __credits__ = ["iBoxDB", "Bruce Yang CL-N", "2025-2"]
 
@@ -71,7 +71,7 @@ modelActor = nn.Sequential(
 modelActor_scale = nn.Parameter(th.ones(action_dim)*10)
 t = list(modelActor.parameters())
 t.append(modelActor_scale)
-modelActorOptim = torch.optim.Adam(t,lr=0.01)
+modelActorOptim = torch.optim.AdamW(t,lr=0.01)
 
   
 def modelActor_forward(state):
@@ -82,8 +82,10 @@ def modelActor_forward(state):
     return loc,scale
 
 
-def modelActor_getaction(state): 
+def modelActor_getaction(state,show=False): 
     loc,scale = modelActor_forward(state)
+    if show :
+        scale = th.ones_like(loc) * 0.05
     dist = torch.distributions.Normal (loc, scale)
     action = dist.sample()
     action = action.clamp(-1,+1)
@@ -103,7 +105,7 @@ def modelActor_printNormal(state):
     return loc.clone(),scale.clone()
 
 
-def runHuman(steps):
+def runHuman(steps,Show=False):
     t_env = gym.make(gameName, continuous=_continuous,  enable_wind=enable_wind,
                      wind_power=_wind_power,
                       render_mode="human") 
@@ -112,7 +114,7 @@ def runHuman(steps):
         state = torch.tensor(ary_state)
         if i / 2 == 0 :
             state = state.unsqueeze(0)
-        action, _ = modelActor_getaction(state)
+        action, _ = modelActor_getaction(state,Show)
         if i / 2 == 0 :
             action = action.squeeze(0)
         ary_action = action.numpy()
@@ -135,7 +137,7 @@ modelCritic = nn.Sequential(
     nn.Linear(256,1),
 ) 
 
-modelCriticOptim = torch.optim.Adam(modelCritic.parameters(),lr=0.01)
+modelCriticOptim = torch.optim.AdamW(modelCritic.parameters(),lr=0.01)
 
  
  
@@ -263,7 +265,7 @@ for train_agent_time in range(train_agent_time_total):
 
 print("END.")
 input("Show UI?")
-runHuman( 25000 )
+runHuman( 25000 , True )
 
 
 ```
